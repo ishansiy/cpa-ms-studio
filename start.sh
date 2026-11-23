@@ -123,10 +123,13 @@ else
   fi
 fi
 
-PLUGIN_SO="${CPA_PLUGINS}/linux/amd64/codexcomp-v0.1.7.so"
-if [[ ! -s "${PLUGIN_SO}" ]]; then
-  cp -a "${IMAGE_PLUGINS}/linux/amd64/." "${CPA_PLUGINS}/linux/amd64/"
-  printf 'Installed plugins from image into the persistent plugin directory.\n'
+# 镜像内插件每次启动同步到持久目录（幂等）：
+# 新版本插件随镜像生效；持久目录里另外装的插件不会被删除（只覆盖同名文件）。
+PLUGIN_DIR="${CPA_PLUGINS}/linux/amd64"
+mkdir -p "${PLUGIN_DIR}"
+if [[ -d "${IMAGE_PLUGINS}/linux/amd64" ]]; then
+  cp -a "${IMAGE_PLUGINS}/linux/amd64/." "${PLUGIN_DIR}/"
+  printf 'Synced plugins from image: %s\n' "$(ls -1 "${IMAGE_PLUGINS}/linux/amd64" | tr '\n' ' ')"
 fi
 
 # ---------- OMC 数据库：恢复 / 快照 ----------

@@ -3,9 +3,10 @@
 # CPA Stack — ModelScope Docker Studio（魔塔社区国际版）
 #
 # 单容器三进程，全部官方预编译二进制（不编译任何东西）：
-#   - CLIProxyAPI v8.0.24     推理网关，127.0.0.1:8317
-#   - Oh My CPA   v0.2.6      用量/控制台，127.0.0.1:18901，挂 /omc
+#   - CLIProxyAPI v8.1.1     推理网关，127.0.0.1:8317
+#   - Oh My CPA   v0.4.11     用量/控制台，127.0.0.1:18901，挂 /omc
 #   - CodexComp    v0.1.7     CPA 插件（修 gpt-5.5 系 reasoning truncation）
+#   - AWS QuickWork v0.2.1    CPA 插件（第三方，Amazon QuickWork 原生 provider）
 #   - Caddy                  对外唯一入口 7860，负责分流与请求头净化
 #
 # 镜像内零凭据：config.yaml（含 api-keys / 上游密钥 / bcrypt 管理口令）与
@@ -28,6 +29,11 @@ ARG OMC_VERSION=v0.4.11
 ARG OMC_SHA256=665cf2ae5344204522341936db69454a34aeee0189eaac9a918be1d58bbde904
 ARG CODEXCOMP_VERSION=v0.1.7
 ARG CODEXCOMP_SHA256=8191bc0e24f69fc2e58ad8aa3dc7d6d991402345cd39f1241debba7250cdb9ba
+# 第三方插件（非官方、非 AWS 产品）：Amazon QuickWork 原生 provider。
+# 源码 https://github.com/stark-shadow/cpa-plugin-aws-quickwork（MIT），
+# 校验和取自该 release 的 checksums.txt 与 GitHub 资产 digest（实测一致）。
+ARG AQW_VERSION=v0.2.1
+ARG AQW_SHA256=0c83ec34c1c4d6ee553d3980cb8b5f11e7cf1b713cc4522d4de2c396e60dd1cd
 
 RUN apt-get -o Acquire::Retries=5 update \
     && DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
@@ -72,6 +78,18 @@ RUN set -eux; \
     unzip -o -q "${asset}" -d /tmp/cc; \
     install -m 0644 "$(find /tmp/cc -type f -name '*.so' -print -quit)" \
       "/out/plugins/linux/amd64/codexcomp-${ver}.so"
+
+# --- AWS QuickWork 插件（第三方；文件名带 -v<ver>，CPA 按此解析插件 id） ---
+RUN set -eux; \
+    ver="${AQW_VERSION#v}"; \
+    asset="aws-quickwork_${ver}_linux_${TARGETARCH}.zip"; \
+    base="https://github.com/stark-shadow/cpa-plugin-aws-quickwork/releases/download/${AQW_VERSION}"; \
+    curl -fsSL --retry 5 --retry-delay 2 "${base}/${asset}" -o "${asset}"; \
+    echo "${AQW_SHA256}  ${asset}" | sha256sum -c -; \
+    mkdir -p /out/plugins/linux/amd64 /tmp/aqw; \
+    unzip -o -q "${asset}" -d /tmp/aqw; \
+    install -m 0644 "$(find /tmp/aqw -type f -name 'aws-quickwork.so' -print -quit)" \
+      "/out/plugins/linux/amd64/aws-quickwork-v${ver}.so"
 
 FROM debian:bookworm-slim
 
