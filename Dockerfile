@@ -13,9 +13,9 @@
 # 33 个 OAuth 凭据文件全部经 Studio Secret 注入，运行时由 start.sh 落盘。
 #
 # 官方来源与校验（构建时重新校验，此处仅为可读记录）：
-#   CPA   https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.1
+#   CPA   https://github.com/router-for-me/CLIProxyAPI/releases/tag/v8.1.8
 #         CLIProxyAPI_8.0.24_linux_amd64.tar.gz  sha256 094a3acffd97e152e2b7c61231404c2e702f2188c5a9acc58a87da0c5dd57db5
-#   OMC   https://github.com/WizisCool/oh-my-cpa/releases/tag/v0.4.11
+#   OMC   https://github.com/WizisCool/oh-my-cpa/releases/tag/v0.4.17
 #         oh-my-cpa_0.2.6_linux_amd64.tar.gz     sha256 96e4e30d286934de76c1b7a68e91d59550a442b5f900edf3262c14384a13c352
 #   插件  https://github.com/uf-hy/cpa-plugin-codexcomp/releases/tag/v0.1.7
 #         codexcomp_0.1.7_linux_amd64.zip        sha256 8191bc0e24f69fc2e58ad8aa3dc7d6d991402345cd39f1241debba7250cdb9ba
@@ -23,10 +23,10 @@
 FROM debian:bookworm-slim AS downloader
 
 ARG TARGETARCH=amd64
-ARG CPA_VERSION=v8.1.1
-ARG CPA_SHA256=9e649caa862aae65dbc9374c993e507dc26aa3668e2999a2714505e79755a7f2
-ARG OMC_VERSION=v0.4.11
-ARG OMC_SHA256=665cf2ae5344204522341936db69454a34aeee0189eaac9a918be1d58bbde904
+ARG CPA_VERSION=v8.1.8
+ARG CPA_SHA256=3043da238fe86cd336dc8d30eed727a0ce3e0d30c7f9ee014a50576b2f11c6c8
+ARG OMC_VERSION=v0.4.17
+ARG OMC_SHA256=5a5891a01d2de130f10312a4b9dd67868c2b9b8802dd0d67fe945eb3780a7261
 ARG CODEXCOMP_VERSION=v0.1.7
 ARG CODEXCOMP_SHA256=8191bc0e24f69fc2e58ad8aa3dc7d6d991402345cd39f1241debba7250cdb9ba
 # 第三方插件（非官方、非 AWS 产品）：Amazon QuickWork 原生 provider。
